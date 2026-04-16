@@ -1,0 +1,34 @@
+name: Push South Asia News to Feishu
+
+on:
+  schedule:
+    # 每天北京时间20:00执行（UTC时间12:00）
+    - cron: '0 12 * * *'
+  
+  # 允许手动触发（方便测试）
+  workflow_dispatch:
+
+jobs:
+  push-news:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        pip install requests
+    
+    - name: Run news push
+      env:
+        # 这里配置API密钥（后续设置Secrets后会自动注入）
+        NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
+        AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      run: |
+        python push_news.py
